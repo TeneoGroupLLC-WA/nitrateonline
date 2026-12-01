@@ -1,0 +1,25 @@
+name: Site checks
+
+# Static checks of the repo (no build, no network): internal links, _redirects,
+# sitemap.xml and third-party resources. See tools/check_site.py.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [links, redirects, sitemap, third-party]
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools/check_site.py --only ${{ matrix.check }}
+        run: python3 tools/check_site.py --only ${{ matrix.check }}
