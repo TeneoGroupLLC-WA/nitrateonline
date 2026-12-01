@@ -19,12 +19,11 @@ urls = []
 # ── Root site pages (high priority) ──
 root_pages = [
     ('', 1.0, 'monthly'),
-    ('index.html', 1.0, 'monthly'),
-    ('archive.html', 0.9, 'monthly'),
-    ('imdb-reviews.html', 0.8, 'monthly'),
-    ('aboutus.html', 0.7, 'yearly'),
-    ('links.html', 0.5, 'yearly'),
-    ('license.html', 0.3, 'yearly'),
+    ('archive', 0.9, 'monthly'),
+    ('imdb-reviews', 0.8, 'monthly'),
+    ('aboutus', 0.7, 'yearly'),
+    ('links', 0.5, 'yearly'),
+    ('license', 0.3, 'yearly'),
 ]
 for page, priority, freq in root_pages:
     loc = f'{BASE}/{page}' if page else BASE + '/'
@@ -35,7 +34,7 @@ bio_pages = ['carrie', 'eddie', 'gregory', 'sean', 'joe', 'lyall',
              'kj', 'emma', 'cynthia', 'dave', 'dan', 'paula',
              'elias', 'gianni', 'jerry']
 for bio in bio_pages:
-    urls.append((f'{BASE}/{bio}.html', TODAY, 'yearly', 0.6))
+    urls.append((f'{BASE}/{bio}', TODAY, 'yearly', 0.6))
 
 # ── Year index pages ──
 for yr in YEAR_DIRS:
@@ -53,7 +52,9 @@ for yr in YEAR_DIRS:
             continue
         # Features get slightly higher priority
         priority = 0.6 if fp.name.startswith('f') else 0.5
-        urls.append((f'{BASE}/{yr}/{fp.name}', TODAY, 'never', priority))
+        # Cloudflare Pages serves .html pages extensionless; list the final URL
+        loc_name = fp.stem if fp.suffix == '.html' else fp.name
+        urls.append((f'{BASE}/{yr}/{loc_name}', TODAY, 'never', priority))
 
 # ── Output XML ──
 lines = ['<?xml version="1.0" encoding="UTF-8"?>',

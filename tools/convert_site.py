@@ -512,7 +512,7 @@ def render_review_page(meta: dict, body_html: str, year: str, filename: str,
     masthead = MASTHEAD_TMPL.format(root=root)
     footer = FOOTER_TMPL.format(root=root)
 
-    page_url = f'https://nitrateonline.com/{year}/{filename}'
+    page_url = f'https://nitrateonline.com/{year}/{Path(filename).stem}'  # extensionless (Cloudflare Pages)
     og_type = 'article'
     og_image = 'https://nitrateonline.com/images/og-default.png'
 
