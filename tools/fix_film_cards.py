@@ -17,12 +17,26 @@ import re
 import sys
 import time
 import urllib.request
+import os
 import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 DRY_RUN = '--dry-run' in sys.argv
-TMDB_API_KEY = 'c8e59cc33b2d165da0088537431aa66e'
+
+
+def _tmdb_api_key():
+    """From the TMDB_API_KEY env var (e.g. .envrc) or a gitignored .tmdb_api_key file — never the repo."""
+    key = os.environ.get('TMDB_API_KEY', '').strip()
+    keyfile = ROOT / '.tmdb_api_key'
+    if not key and keyfile.exists():
+        key = keyfile.read_text().strip()
+    if not key and not DRY_RUN:
+        sys.exit('TMDB API key not found: set TMDB_API_KEY (e.g. in .envrc) or create .tmdb_api_key')
+    return key
+
+
+TMDB_API_KEY = _tmdb_api_key()
 
 # ─────────────────────────────────────────────────────────────────
 # PAGES TO FIX: (file_path, search_title, release_year_hint)

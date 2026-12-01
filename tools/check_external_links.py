@@ -143,13 +143,14 @@ def paced_request(url, method):
         resp.close()
         return status, headers, None
     except urllib.error.HTTPError as e:
+        e.close()  # release the connection (3xx/4xx/5xx responses carry one too)
         return e.code, e.headers, None
     except urllib.error.URLError as e:
         reason = e.reason
         if isinstance(reason, socket.gaierror):
             return None, None, 'dns'
         if isinstance(reason, ssl.SSLError):
-            return None, None, f'tls: {reason.reason or reason}'
+            return None, None, f'tls: {getattr(reason, "reason", None) or reason}'
         if isinstance(reason, (socket.timeout, TimeoutError)):
             return None, None, 'timeout'
         if isinstance(reason, ConnectionRefusedError):

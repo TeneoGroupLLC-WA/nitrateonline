@@ -1,7 +1,14 @@
 # Project instructions
 
-Static archive site on **Cloudflare Pages**. No build step — the repository root is served
-as-is (URL rewrites/legacy redirects live in `_redirects`).
+Static archive site on **Cloudflare Pages**. The only build step is a copy:
+`python3 tools/build_site.py` puts the deployable files in `dist/` (Pages build command; output
+directory `dist`). Repo-only material — `tools/`, `data/`, docs, `.github/`, `.claude/` — is never
+deployed. Every new top-level file or folder must be classified in `tools/build_site.py`
+(`NOT_SITE` or the site lists); the `deploy` CI check fails otherwise. URL rewrites/legacy redirects
+live in `_redirects`. Preview locally: `python3 tools/build_site.py && npx wrangler pages dev dist`.
+
+**Never commit credentials.** API keys come from the environment (`.envrc`, gitignored) or
+gitignored key files; the `secrets` CI check fails on anything that looks like a hard-coded key.
 
 ## Branch & release workflow — STRICT
 
@@ -55,6 +62,11 @@ push to `ppe` directly as above.
   real pages, or rules hidden behind an earlier wildcard; within Cloudflare's limits.
 - **sitemap**: `sitemap.xml` lists exactly the indexable pages (`gen_sitemap.py` uses the same rule).
 - **third-party**: no page or stylesheet loads anything from another host (privacy policy promise).
+- **deploy**: every top-level entry is classified as site or repo-only in `tools/build_site.py`, and
+  no junk (`__pycache__`, `*.pyc`, `*.tmp`, `.DS_Store`) is tracked.
+- **secrets**: no hard-coded API keys, tokens, passwords or private keys in tracked files.
+
+Tests for these tools (offline, stdlib `unittest`): `python3 -m unittest discover -s tools/tests -t tools/tests`.
 
 **External links are not checked in CI** (network, rate limits). Run periodically by hand:
 `python3 tools/check_external_links.py collect`, then `check` (single-threaded, 1 request/s,
