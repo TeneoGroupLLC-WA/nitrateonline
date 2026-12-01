@@ -7,3 +7,4 @@ tools/__pycache__/
 node_modules/
 .wrangler/
 .linkcheck/
+__pycache__/

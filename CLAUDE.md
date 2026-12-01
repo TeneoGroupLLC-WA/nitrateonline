@@ -44,6 +44,8 @@ as-is (URL rewrites/legacy redirects live in `_redirects`).
 - **sitemap**: `sitemap.xml` lists exactly the indexable pages (`gen_sitemap.py` uses the same rule).
 - **third-party**: no page or stylesheet loads anything from another host (privacy policy promise).
 
+Tests for these tools (offline, stdlib `unittest`): `python3 -m unittest discover -s tools/tests -t tools/tests`.
+
 **External links are not checked in CI** (network, rate limits). Run periodically by hand:
 `python3 tools/check_external_links.py collect`, then `check` (single-threaded, 1 request/s,
 resumable; ~1.5 h for everything), then `report [--wayback]` → `.linkcheck/report.md` / `.csv`

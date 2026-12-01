@@ -149,7 +149,7 @@ def paced_request(url, method):
         if isinstance(reason, socket.gaierror):
             return None, None, 'dns'
         if isinstance(reason, ssl.SSLError):
-            return None, None, f'tls: {reason.reason or reason}'
+            return None, None, f'tls: {getattr(reason, "reason", None) or reason}'
         if isinstance(reason, (socket.timeout, TimeoutError)):
             return None, None, 'timeout'
         if isinstance(reason, ConnectionRefusedError):
