@@ -23,3 +23,11 @@ as-is (URL rewrites/legacy redirects live in `_redirects`).
    branch **into** `main` first (recover the stray work), verify, push `main`, then fast-forward.
 
 `main` is PR-protected on GitHub. Releases to `ppe`/`prod` never open a PR — they only fast-forward.
+
+## URLs & sitemap
+
+- Cloudflare Pages serves `page.html` at `/page` and `dir/index.html` at `/dir/` (308 from the
+  `.html` form). Canonicals, `og:url`, JSON-LD and internal links use the extensionless URL;
+  after running any generator in `tools/`, run `python3 tools/strip_html_ext.py`.
+- `sitemap.xml` is generated: `python3 tools/gen_sitemap.py`. Commit it with any change that
+  adds/removes pages or flips `noindex`. CI (`sitemap-check.yml`) fails PRs where it's stale.
