@@ -32,7 +32,7 @@ deploys. Run `python3 tools/check_site.py` before pushing.
 - Static HTML site with a shared CSS design system (`nitrate.css`)
 - Art-deco visual theme with gold/dark palette
 - Responsive layout, semantic HTML, and accessibility features
-- Deployed via Cloudflare Pages with branch-based environments (prod = production, ppe = staging; both fast-forward from main)
+- Deployed via Cloudflare Pages: `main` is staging (ppe.nitrateonline.com); `prod` is production, updated by release PRs from `main`
 
 ## Environments
 

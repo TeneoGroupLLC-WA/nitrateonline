@@ -12,24 +12,19 @@ gitignored key files; the `secrets` CI check fails on anything that looks like a
 
 ## Branch & release workflow — STRICT
 
-**`main` is the single source of truth.** `prod` (production) only ever receives `main` through a
-release PR. `ppe` (staging, https://ppe.nitrateonline.com) is a **test slot**: it can hold a work
-branch for testing, and is reset to `main` for every release.
+**`main` is the single source of truth.** Staging, https://ppe.nitrateonline.com, *is* `main`: the
+hostname points at `main`'s Cloudflare Pages deployment, so every merge to `main` is on staging after
+its build, with no staging branch to update. `prod` (production) only ever receives `main` through a
+release PR.
 
-1. **All work lands on `main` first** (open a PR into `main`). Never commit directly to `ppe` or
-   `prod`.
-2. **Testing a branch on staging** (optional — every pushed branch also gets its own preview at
-   `<branch>.nitrateonline.pages.dev`):
+1. **All work lands on `main` first** (open a PR into `main`). Never commit directly to `prod`.
+2. **Testing a branch:** just push it. Cloudflare Pages builds every pushed branch at
+   `https://<branch>.nitrateonline.pages.dev` (branch name lowercased, `/` → `-`, truncated to
+   28 characters; e.g. `fix/legacy-404-redirects` → `fix-legacy-404-redirects`). Previews are
+   kept out of search indexes by `_headers`. The exact URL is in the PR's "Cloudflare Pages" check.
+3. **Release path is `main` (= staging) → `prod`; production releases are PRs** (audit trail):
    ```sh
-   git log -1 origin/ppe                                    # see what is on staging now
-   git push --force-with-lease origin my-branch:ppe         # put your branch on staging
-   ```
-   Staging is shared: `--force-with-lease` refuses to overwrite a push someone else made
-   since your last fetch. Reset it to `main` when you're done (step 3, first line).
-3. **Release path is `main` → `ppe` → `prod`; production releases are PRs** (audit trail):
-   ```sh
-   git switch main && git pull --ff-only
-   git push --force-with-lease origin main:ppe                          # staging = main; verify it
+   git switch main && git pull --ff-only                                # verify https://ppe.nitrateonline.com
    git push origin origin/main:refs/heads/release/YYYY-MM-DD            # release branch = verified commit
    gh pr create --base prod --head release/YYYY-MM-DD                   # say what ships + how staging was verified
    ```
@@ -43,9 +38,12 @@ branch for testing, and is reset to `main` for every release.
    a **conflict**, someone changed `prod` directly: investigate and recover that work into `main`
    through a normal PR. Don't force the release through.
 
-GitHub rulesets: `main` and `prod` require a PR with one approval (given after the last push) and block
-force pushes and deletion. `ppe` requires a PR and blocks deletion but allows force pushes; the
-maintainer and the Claude Code bot bypass its PR rule, so they push to `ppe` directly as above.
+GitHub ruleset "Protected Branches": `main` and `prod` require a PR with one approval (given after the
+last push) and block force pushes and deletion.
+
+Staging hostname setup (Cloudflare): `ppe.nitrateonline.com` is a custom domain on the Pages project
+whose proxied DNS CNAME targets `main.nitrateonline.pages.dev` (the `main` branch alias). It stays out
+of search indexes via the `https://ppe.nitrateonline.com/*` rule in `_headers`.
 
 ## URLs & sitemap
 
