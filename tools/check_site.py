@@ -5,7 +5,7 @@ Static checks for the site, run in CI on every PR into main (and locally).
 
 Usage:
   python3 tools/check_site.py                    # run every check
-  python3 tools/check_site.py --only redirects   # links | redirects | sitemap | third-party
+  python3 tools/check_site.py --only redirects   # links | redirects | sitemap | third-party | deploy | secrets
 
 Checks:
   links        Every internal href / meta-refresh target resolves to a page or file and
@@ -21,6 +21,12 @@ Checks:
   third-party  No page or stylesheet loads scripts, styles, fonts, images or frames from
                another host (the privacy policy promises this). Cloudflare's analytics
                beacon is injected at the edge, so it never appears in the repo.
+  deploy       Every top-level entry is classified in tools/build_site.py as site (deployed
+               to dist/) or NOT_SITE (repo-only), and no junk (__pycache__, *.pyc, *.tmp,
+               .DS_Store) is tracked. Keeps tools/data/docs off the public site.
+  secrets      No hard-coded credentials in tracked files: API keys/tokens assigned in code,
+               GitHub/AWS/Anthropic/OpenAI/Slack token formats, private key blocks. Keys
+               belong in the environment (.envrc, gitignored), never in the repo.
 
 Reads only the repo: no network, no build. Errors are printed as GitHub Actions
 annotations, so they show up inline on the PR.
@@ -331,11 +337,72 @@ def check_third_party():
                 error('third-party', f'stylesheet loads from {host}', rel, line_of(css, m.start()))
 
 
+# ── deploy ─────────────────────────────────────────────────────────────────────
+
+def check_deploy():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_site
+    seen = set()
+    for rel in git_ls():
+        top, _, rest = rel.partition('/')
+        if build_site.is_junk(rel):
+            error('deploy', f'junk file tracked in git: {rel} (git rm --cached it)', rel)
+        if (top, bool(rest)) in seen:
+            continue
+        seen.add((top, bool(rest)))
+        if build_site.classify_top(top, bool(rest)) is None:
+            kind = 'folder' if rest else 'file'
+            error('deploy', f'top-level {kind} "{top}" is not classified: add it to SITE_* (deployed) or '
+                            f'NOT_SITE (repo-only) in tools/build_site.py', rel)
+
+
+# ── secrets ────────────────────────────────────────────────────────────────────
+
+_Q = '["\\\']'  # a quote character, single or double
+SECRET_PATTERNS = [
+    ('hard-coded API key/token/secret',
+     re.compile(r'(?i)\b[\w-]*(?:api[_-]?key|apikey|secret|token|passw(?:or)?d)[\w-]*' + _Q + r'?\s*[:=]\s*'
+                + _Q + r'([A-Za-z0-9_\-./+=]{16,})' + _Q)),
+    ('GitHub token', re.compile(r'\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}')),
+    ('AWS access key', re.compile(r'\bAKIA[0-9A-Z]{16}\b')),
+    ('Anthropic/OpenAI key', re.compile(r'\bsk-(?:ant-)?[A-Za-z0-9_\-]{32,}')),
+    ('Slack token', re.compile(r'\bxox[baprs]-[A-Za-z0-9-]{10,}')),
+    ('private key', re.compile(r'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----')),
+]
+SECRET_ALLOW = 'check_site: allow-secret'   # put on a line to accept a known false positive
+SECRET_SKIP_DIRS = ('images/', 'fonts/')
+
+
+def check_secrets():
+    for rel in git_ls():
+        if rel.startswith(SECRET_SKIP_DIRS):
+            continue
+        try:
+            text = (ROOT / rel).read_text(encoding='utf-8')
+        except (UnicodeDecodeError, OSError):
+            continue  # binary
+        for label, rx in SECRET_PATTERNS:
+            for m in rx.finditer(text):
+                line_start = text.rfind('\n', 0, m.start()) + 1
+                line_end = text.find('\n', m.end())
+                line = text[line_start:line_end if line_end != -1 else None]
+                if SECRET_ALLOW in line:
+                    continue
+                value = m.group(1) if m.groups() and m.group(1) else m.group(0)
+                if label.startswith('hard-coded') and (value.isalpha() and value.islower()):
+                    continue  # a placeholder word, not a secret
+                masked = value[:4] + '…' + value[-2:] if len(value) > 8 else '…'
+                error('secrets', f'{label} ({masked}): move it to the environment (.envrc) and rotate it',
+                      rel, line_of(text, m.start()))
+
+
 CHECKS = {
     'links': check_links,
     'redirects': check_redirects,
     'sitemap': check_sitemap,
     'third-party': check_third_party,
+    'deploy': check_deploy,
+    'secrets': check_secrets,
 }
 
 
