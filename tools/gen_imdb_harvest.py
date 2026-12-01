@@ -98,12 +98,18 @@ def get_type(review_url):
     return 'review'
 
 
+def extensionless(url):
+    """Cloudflare Pages serves /page.html at /page; list the final URL so IMDb stores it."""
+    return re.sub(r'\.html?$', '', url)
+
+
 def enrich_reviews(reviews):
     """Add author and metadata to each review dict."""
     for rev in reviews:
         rev['author'] = get_author(rev['review_url'])
         rev['year'] = get_year(rev['review_url'])
         rev['type'] = get_type(rev['review_url'])
+        rev['review_url'] = extensionless(rev['review_url'])
     return reviews
 
 
@@ -214,7 +220,7 @@ def generate_html(reviews, output_path, dry_run=False):
 
   <header class="masthead">
     <div class="masthead-inner">
-      <a href="/index.html" class="site-logo" aria-label="Nitrate Online — Home">
+      <a href="/" class="site-logo" aria-label="Nitrate Online — Home">
         <img src="/logo.svg" alt="Nitrate Online" height="42">
       </a>
     </div>
@@ -301,6 +307,9 @@ def main():
                         help='Preview without writing files')
     parser.add_argument('--include-all', action='store_true',
                         help='Include reviews already listed on IMDb too')
+    parser.add_argument('--exclude-flagged', action='store_true',
+                        help='Leave out IMDb IDs flagged by '
+                             '"check_external_links.py imdb-dataset" (.linkcheck/imdb-flagged.json)')
     parser.add_argument('--output-dir', type=str, default=str(ROOT),
                         help='Output directory (default: repo root)')
     args = parser.parse_args()
@@ -316,6 +325,16 @@ def main():
         print(f"Loaded {len(already)} already-listed reviews from {ALREADY_CSV}")
         reviews.extend(already)
         print(f"Total: {len(reviews)} reviews")
+
+    if args.exclude_flagged:
+        flagged_path = ROOT / '.linkcheck' / 'imdb-flagged.json'
+        if not flagged_path.exists():
+            parser.error('no .linkcheck/imdb-flagged.json: run tools/check_external_links.py imdb-dataset')
+        import json
+        flagged = set(json.loads(flagged_path.read_text()).get('ids', []))
+        before = len(reviews)
+        reviews = [r for r in reviews if r['imdb_id'] not in flagged]
+        print(f"Excluded {before - len(reviews)} reviews with flagged IMDb IDs")
 
     # Enrich with author data
     print("Extracting authors from HTML files...")
@@ -340,7 +359,7 @@ def main():
         print(f"  Email should include:")
         print(f"    - Site name: Nitrate Online")
         print(f"    - Harvest URL: https://nitrateonline.com/imdb-reviews.xml")
-        print(f"    - Also available: https://nitrateonline.com/imdb-reviews.html")
+        print(f"    - Also available: https://nitrateonline.com/imdb-reviews")
         print(f"    - Format: XML (with IMDb IDs for precise matching)")
         print(f"    - Preferred harvest day: any day (Mon/Thu/Fri)")
         print(f"    - Reviews by multiple named reviewers (names in each entry)")

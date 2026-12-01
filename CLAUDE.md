@@ -43,3 +43,12 @@ as-is (URL rewrites/legacy redirects live in `_redirects`).
   real pages, or rules hidden behind an earlier wildcard; within Cloudflare's limits.
 - **sitemap**: `sitemap.xml` lists exactly the indexable pages (`gen_sitemap.py` uses the same rule).
 - **third-party**: no page or stylesheet loads anything from another host (privacy policy promise).
+
+**External links are not checked in CI** (network, rate limits). Run periodically by hand:
+`python3 tools/check_external_links.py collect`, then `check` (single-threaded, 1 request/s,
+resumable; ~1.5 h for everything), then `report [--wayback]` → `.linkcheck/report.md` / `.csv`
+(gitignored) listing dead / moved / blocked links with the page and line to fix. IMDb (bot-challenged
+over HTTP) is checked separately: `imdb-dataset` validates every IMDb ID offline against IMDb's
+official dataset (auto-downloaded), and `uv run --with playwright python3 tools/check_external_links.py
+imdb-browser --only-flagged` loads just the flagged IDs in a real Chrome (pauses for you to solve a
+CAPTCHA). `tools/gen_imdb_harvest.py --exclude-flagged` rebuilds the IMDb review feed without them.
