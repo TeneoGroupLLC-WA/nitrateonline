@@ -529,6 +529,74 @@
 /store / 301
 /store.html / 301
 /storeitm/storeitm.asp / 301
+
+# Old-site pages with no current equivalent (from the Google Search Console 404 export and a
+# sweep of the legacy branch): store/subscription pages -> home, year archives -> year index,
+# CVs -> bio pages. Old site plumbing (cgi-bin/, mediabar/, _private/, designs/) stays 404.
+/1999/store0299.html / 301
+/1999/store0399.html / 301
+/1999/store0699.html / 301
+/1999/store0899.html / 301
+/1999/store0999.html / 301
+/1999/store1099.html / 301
+/1999/store1299.html / 301
+/2000/store0100.html / 301
+/2000/store0200.html / 301
+/2000/store0300.html / 301
+/2000/store0400.html / 301
+/2000/store0500.html / 301
+/2000/store0600.html / 301
+/2000/store0700.html / 301
+/2000/store0800.html / 301
+/2000/store1000-2.html / 301
+/2000/store1000.html / 301
+/2000/store1100.html / 301
+/2000/store1200.html / 301
+/2001/store0101.html / 301
+/2001/store0201.html / 301
+/2001/store0301.html / 301
+/2001/store0401.html / 301
+/2001/store0501.html / 301
+/2001/store0601.html / 301
+/2001/store0701.html / 301
+/2001/store0801.html / 301
+/2001/store1001.html / 301
+/2001/store1201.html / 301
+/2002/store0302.html / 301
+/Default.htm / 301
+/asp-archive-notice.html / 301
+/nitratelist.html / 301
+/nitratesub.html / 301
+/nitrateunsub.html / 301
+/pointcast_jump.htm / 301
+/posterstore.html / 301
+/schedule.html / 301
+/shop.html / 301
+/store0199.html / 301
+/store1098.html / 301
+/store1198.html / 301
+/store1298.html / 301
+/storearch.html / 301
+/storeitm/storeitmnf.htm / 301
+/subscribe.html / 301
+/archive96.html /1996/ 301
+/archive97.html /1997/ 301
+/archive98.html /1998/ 301
+/archive99.html /1999/ 301
+/archive00.html /2000/ 301
+/archive01.html /2001/ 301
+/archive02.html /2002/ 301
+/archive03.html /2003/ 301
+/postinfo.html /aboutus 301
+/press.html /aboutus 301
+/issmenu.html /archive 301
+/masterarchive.html /archive 301
+/carriecv-old.html /carrie 301
+/carriecv.html /carrie 301
+/eddiecv.html /eddie 301
+/cinemaparallel.html /links 301
+/search/search.html /search 301
+
 /storeitm/* / 301
 
 /*.htm /:splat 301
