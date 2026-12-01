@@ -12,24 +12,19 @@ gitignored key files; the `secrets` CI check fails on anything that looks like a
 
 ## Branch & release workflow — STRICT
 
-**`main` is the single source of truth.** `prod` (production) only ever receives `main` through a
-release PR. `ppe` (staging, https://ppe.nitrateonline.com) is a **test slot**: it can hold a work
-branch for testing, and is reset to `main` for every release.
+**`main` is the single source of truth.** `ppe` (staging, https://ppe.nitrateonline.com) always
+mirrors `main`; `prod` (production) only ever receives `main` through a release PR.
 
 1. **All work lands on `main` first** (open a PR into `main`). Never commit directly to `ppe` or
-   `prod`.
-2. **Testing a branch on staging** (optional — every pushed branch also gets its own preview at
-   `<branch>.nitrateonline.pages.dev`):
-   ```sh
-   git log -1 origin/ppe                                    # see what is on staging now
-   git push --force-with-lease origin my-branch:ppe         # put your branch on staging
-   ```
-   Staging is shared: `--force-with-lease` refuses to overwrite a push someone else made
-   since your last fetch. Reset it to `main` when you're done (step 3, first line).
+   `prod`, and never push a work branch to them.
+2. **Testing a branch:** just push it. Cloudflare Pages builds every pushed branch at
+   `https://<branch>.nitrateonline.pages.dev` (branch name lowercased, `/` → `-`, truncated to
+   28 characters; e.g. `fix/legacy-404-redirects` → `fix-legacy-404-redirects`). Previews are
+   kept out of search indexes by `_headers`. The exact URL is in the PR's "Cloudflare Pages" check.
 3. **Release path is `main` → `ppe` → `prod`; production releases are PRs** (audit trail):
    ```sh
    git switch main && git pull --ff-only
-   git push --force-with-lease origin main:ppe                          # staging = main; verify it
+   git push origin main:ppe                                             # staging = main (fast-forward); verify it
    git push origin origin/main:refs/heads/release/YYYY-MM-DD            # release branch = verified commit
    gh pr create --base prod --head release/YYYY-MM-DD                   # say what ships + how staging was verified
    ```
@@ -44,8 +39,9 @@ branch for testing, and is reset to `main` for every release.
    through a normal PR. Don't force the release through.
 
 GitHub rulesets: `main` and `prod` require a PR with one approval (given after the last push) and block
-force pushes and deletion. `ppe` requires a PR and blocks deletion but allows force pushes; the
-maintainer and the Claude Code bot bypass its PR rule, so they push to `ppe` directly as above.
+force pushes and deletion. `ppe` blocks deletion and force pushes and requires a PR; the maintainer and
+the Claude Code bot bypass its PR rule so the release step can fast-forward it directly. If that push
+is ever rejected as non-fast-forward, `ppe` was changed directly: investigate, don't force.
 
 ## URLs & sitemap
 
