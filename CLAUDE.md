@@ -30,4 +30,16 @@ as-is (URL rewrites/legacy redirects live in `_redirects`).
   `.html` form). Canonicals, `og:url`, JSON-LD and internal links use the extensionless URL;
   after running any generator in `tools/`, run `python3 tools/strip_html_ext.py`.
 - `sitemap.xml` is generated: `python3 tools/gen_sitemap.py`. Commit it with any change that
-  adds/removes pages or flips `noindex`. CI (`sitemap-check.yml`) fails PRs where it's stale.
+  adds/removes pages or flips `noindex`.
+
+## CI checks
+
+`python3 tools/check_site.py` (run it before pushing; CI runs it on every PR into `main` via
+`.github/workflows/site-checks.yml`, one job per check):
+
+- **links**: every internal link resolves and none uses `.html`; every image, script, stylesheet
+  and CSS `url()` file exists. Names must match case exactly (Cloudflare is case-sensitive, macOS isn't).
+- **redirects**: every `_redirects` destination exists; no chains, duplicates, rules that shadow
+  real pages, or rules hidden behind an earlier wildcard; within Cloudflare's limits.
+- **sitemap**: `sitemap.xml` lists exactly the indexable pages (`gen_sitemap.py` uses the same rule).
+- **third-party**: no page or stylesheet loads anything from another host (privacy policy promise).
