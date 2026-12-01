@@ -19,15 +19,20 @@ The name refers to the nitrate film stock used in cinema's early decades — a m
 /                   Site root (index, about, search, archive pages)
 /1996–2004/         Article pages organized by year
 /images/            Review photos and site assets
-/tools/             Build and conversion scripts
+/fonts/             Self-hosted web fonts
+/tools/             Build, check and conversion scripts (not deployed)
+/data/              Audit and IMDb working data (not deployed)
 ```
+
+`python3 tools/build_site.py` copies only the site into `dist/`, which is what Cloudflare Pages
+deploys. Run `python3 tools/check_site.py` before pushing.
 
 ## Technology
 
 - Static HTML site with a shared CSS design system (`nitrate.css`)
 - Art-deco visual theme with gold/dark palette
 - Responsive layout, semantic HTML, and accessibility features
-- Deployed via Cloudflare Pages with branch-based environments (main = production, ppe = staging)
+- Deployed via Cloudflare Pages with branch-based environments (prod = production, ppe = staging; both fast-forward from main)
 
 ## Environments
 
