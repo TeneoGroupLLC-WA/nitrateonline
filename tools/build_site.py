@@ -17,6 +17,7 @@ top-level file or folder can't slip into production unnoticed.
 """
 
 import fnmatch
+import os
 import shutil
 import subprocess
 import sys
@@ -63,12 +64,31 @@ def classify_top(name, is_dir):
 
 
 def tracked_files(root=ROOT):
-    try:
-        out = subprocess.run(['git', 'ls-files', '-z'], cwd=root, capture_output=True, check=True).stdout
-        return [p for p in out.decode('utf-8').split('\0') if p]
-    except (OSError, subprocess.CalledProcessError):
-        sys.exit('build_site: needs a git checkout (uses git ls-files so untracked files like .envrc '
-                 'are never deployed)')
+    """git ls-files, so untracked files (.envrc, .linkcheck/) are never deployed.
+
+    Build containers (Cloudflare Pages) may own the checkout as another user, which makes git
+    refuse with "dubious ownership"; retry with safe.directory. If git is unusable there, fall
+    back to walking the tree: a fresh CI clone contains only tracked files anyway. Locally (a
+    developer checkout, where untracked secrets may exist) the fallback is refused.
+    """
+    for cmd in (['git', 'ls-files', '-z'], ['git', '-c', f'safe.directory={root}', 'ls-files', '-z']):
+        try:
+            out = subprocess.run(cmd, cwd=root, capture_output=True, check=True).stdout
+            return [p for p in out.decode('utf-8').split('\0') if p]
+        except (OSError, subprocess.CalledProcessError) as e:
+            last = e
+    if not os.environ.get('CF_PAGES') and not os.environ.get('CI'):
+        sys.exit(f'build_site: git ls-files failed ({last}); refusing to guess which files are tracked')
+    print('build_site: git unavailable; walking the checkout (CI clone)', file=sys.stderr)
+    files = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        rel_dir = os.path.relpath(dirpath, root)
+        dirnames[:] = [d for d in dirnames if not d.startswith('.') and not (rel_dir == '.' and d == DIST_NAME)]
+        for f in filenames:
+            if rel_dir == '.' and f.startswith('.'):
+                continue
+            files.append(f if rel_dir == '.' else f'{rel_dir}/{f}'.replace(os.sep, '/'))
+    return sorted(files)
 
 
 def site_files(root=ROOT):
@@ -93,7 +113,7 @@ def build(root=ROOT, quiet=False):
         shutil.copy2(root / rel, dst)
     if not quiet:
         size = sum((dist / r).stat().st_size for r in files)
-        print(f'Built {DIST_NAME}/: {len(files)} files, {size / 1e6:.1f} MB')
+        print(f'Built {DIST_NAME}/: {len(files)} files, {size / 1e6:.1f} MB (python {sys.version.split()[0]})')
     return files
 
 
