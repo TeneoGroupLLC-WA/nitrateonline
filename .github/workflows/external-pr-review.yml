@@ -4,6 +4,13 @@ on:
   pull_request_target:
     types: [opened]
 
+# The default GITHUB_TOKEN here is read-only, so labeling/commenting failed with
+# "Resource not accessible by integration". Grant only what this job needs.
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
 jobs:
   label-external:
     runs-on: ubuntu-latest
@@ -15,9 +22,13 @@ jobs:
             const { owner, repo } = context.repo;
             const prAuthor = context.payload.pull_request.user.login;
 
+            // Our own GitHub App (Claude Code) opens PRs as this bot; it is not a
+            // collaborator, but it is not an external contributor either.
+            const TRUSTED_BOTS = ['scottthurlow-claude[bot]'];
+
             // Check if the author has write access to the repo
-            let hasAccess = false;
-            try {
+            let hasAccess = TRUSTED_BOTS.includes(prAuthor);
+            if (!hasAccess) try {
               const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
                 owner,
                 repo,

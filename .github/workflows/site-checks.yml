@@ -1,6 +1,7 @@
 name: Site checks
 
-# Static checks of the repo (no build, no network): internal links, _redirects,
+# Static checks of the repo (no build, no network): internal links, _redirects, deploy
+# classification, hard-coded secrets,
 # sitemap.xml and third-party resources. See tools/check_site.py.
 on:
   pull_request:
@@ -18,8 +19,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [links, redirects, sitemap, third-party]
+        check: [links, redirects, sitemap, third-party, deploy, secrets]
     steps:
       - uses: actions/checkout@v4
       - name: tools/check_site.py --only ${{ matrix.check }}
         run: python3 tools/check_site.py --only ${{ matrix.check }}
+
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests for tools/ (offline)
+        run: |
+          if [ -d tools/tests ]; then
+            python3 -m unittest discover -s tools/tests -t tools/tests -v
+          else
+            echo "no tools/tests yet"
+          fi
