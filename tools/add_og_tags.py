@@ -77,8 +77,11 @@ def make_og_url(file_path):
     rel = os.path.relpath(file_path, REPO_ROOT)
     # Normalize path separators
     rel = rel.replace(os.sep, "/")
-    if rel == "index.html":
-        return "https://nitrateonline.com/"
+    # Cloudflare Pages serves page.html at /page and dir/index.html at /dir/
+    if rel == "index.html" or rel.endswith("/index.html"):
+        return f"https://nitrateonline.com/{rel[:-len('index.html')]}"
+    if rel.endswith(".html"):
+        rel = rel[:-len(".html")]
     return f"https://nitrateonline.com/{rel}"
 
 
