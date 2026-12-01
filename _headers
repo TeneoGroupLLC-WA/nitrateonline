@@ -11,3 +11,7 @@ https://:project.pages.dev/*
 
 https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
+
+# Self-hosted web fonts (fonts/). Not content-hashed, so cache for 30 days rather than forever.
+/fonts/*
+  Cache-Control: public, max-age=2592000

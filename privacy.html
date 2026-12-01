@@ -4,18 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy — Nitrate Online</title>
-  <meta name="description" content="How Nitrate Online handles visitor data. We use privacy-first, cookieless analytics.">
+  <meta name="description" content="How Nitrate Online handles visitor data: no cookies, no tracking — only web server logs and Cloudflare's cookieless traffic statistics.">
   <meta name="robots" content="noindex, follow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Raleway:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/playfair-display-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/raleway-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/nitrate.css">
   <meta property="og:site_name" content="Nitrate Online">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://nitrateonline.com/privacy">
   <meta property="og:title" content="Privacy Policy — Nitrate Online">
-  <meta property="og:description" content="How Nitrate Online handles visitor data. We use privacy-first, cookieless analytics.">
+  <meta property="og:description" content="How Nitrate Online handles visitor data: no cookies, no tracking — only web server logs and Cloudflare's cookieless traffic statistics.">
   <link rel="canonical" href="https://nitrateonline.com/privacy">
   <meta property="og:image" content="https://nitrateonline.com/images/og-default.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -58,43 +59,44 @@
   <div id="main" class="info-layout">
     <div class="info-body">
 
-      <p><em>Last updated: July 26, 2026.</em></p>
+      <p><em>Last updated: November 30, 2026.</em></p>
 
       <p>
         Nitrate Online ("we", "us", "the site") is an archive of film criticism published
         between 1996 and 2004, available at
-        <a href="https://nitrateonline.com">nitrateonline.com</a>. We take a minimal,
-        privacy-first approach: the site sets <strong>no tracking or advertising cookies</strong>,
-        and our analytics do not identify you or follow you across the web.
+        <a href="https://nitrateonline.com">nitrateonline.com</a>.
+        <strong>We do not collect, store, or share personal information.</strong>
       </p>
 
       <h2>Information We Collect</h2>
-      <ul>
-        <li>
-          <strong>Privacy-first analytics.</strong> We use
-          <a href="https://www.cloudflare.com/web-analytics/" rel="noopener" target="_blank">Cloudflare Web Analytics</a>,
-          which measures aggregate traffic — page views, referrers, general region, and device
-          or browser type. It is <strong>cookieless</strong>, does not fingerprint visitors, and
-          does not track you across other websites. No personal information is collected or sold.
-        </li>
-        <li>
-          <strong>Server and security logs.</strong> The site is hosted on Cloudflare Pages.
-          Cloudflare processes technical data such as your IP address, the pages you request,
-          and timestamps in order to deliver the site and protect it from abuse. See the
-          <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener" target="_blank">Cloudflare Privacy Policy</a>.
-        </li>
-        <li>
-          <strong>Fonts.</strong> The site loads typefaces from Google Fonts, which receives your
-          browser's request (including IP address) in order to serve the font files.
-        </li>
-      </ul>
-
-      <h2>Cookies</h2>
       <p>
-        We do not use cookies to track you, build a profile, or serve advertising. Because our
-        analytics are cookieless, there is no tracking to opt out of. If you still prefer, your
-        browser's privacy settings and tracker-blocking extensions will work normally on this
-        site, and the archive functions fully without any cookies.
+        <strong>Only standard web server logs.</strong> The site is hosted on Cloudflare Pages.
+        Like any web host, Cloudflare records basic request data — your IP address, the page
+        requested, the time, and your browser's user-agent — in order to deliver the site and
+        protect it from abuse. See the
+        <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener" target="_blank">Cloudflare Privacy Policy</a>.
+      </p>
+      <p>
+        <strong>Traffic statistics.</strong> We see aggregate counts — page views, visits, referring
+        sites, countries, and browser or device types — in Cloudflare's dashboard. Some come from
+        the request logs above; the rest from
+        <a href="https://www.cloudflare.com/web-analytics/" rel="noopener" target="_blank">Cloudflare Web Analytics</a>,
+        a small script Cloudflare adds to each page that reports page-load timing. It sets no
+        cookies, does not fingerprint you, and does not follow you across other websites, and we
+        never see or keep information that identifies individual visitors.
+      </p>
+      <p>That is all. Specifically, the site has:</p>
+      <ul>
+        <li>no cookies of any kind;</li>
+        <li>no advertising, cross-site tracking, or analytics other than Cloudflare's described above;</li>
+        <li>no other third-party content — fonts and images are served from nitrateonline.com itself;</li>
+        <li>no accounts, forms, or comments, so we never ask you for information.</li>
+      </ul>
+      <p>
+        <strong>Search.</strong> The search box opens Bing in a new tab with your query, limited to
+        this site. That search happens on Bing under
+        <a href="https://privacy.microsoft.com/privacystatement" rel="noopener" target="_blank">Microsoft's privacy statement</a>;
+        nothing is sent unless you submit a search.
       </p>
 
       <h2>Your Rights</h2>
@@ -102,8 +104,8 @@
         Because we do not collect information that identifies you, we hold no personal profile to
         access, correct, or delete. Depending on where you live you may still have rights under
         laws such as the GDPR or CCPA; if you have any question about your data, contact us using
-        the details below and we will respond as required by applicable law. We do not sell
-        personal information.
+        the details below and we will respond as required by applicable law. We do not sell or
+        share personal information.
       </p>
 
       <h2>Links to Other Sites</h2>

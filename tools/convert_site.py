@@ -22,11 +22,7 @@ from bs4 import BeautifulSoup, NavigableString
 ROOT = Path(__file__).parent.parent
 YEAR_DIRS = ['1996', '1997', '1998', '1999', '2000', '2001', '2002', '2003', '2004']
 
-FONTS_URL = (
-    'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;'
-    '0,700;0,900;1,400;1,700&family=Raleway:wght@300;400;500;600;700&family='
-    'Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap'
-)
+FONTS_URL = '/fonts/fonts.css'  # self-hosted (fonts/)
 
 # Nav images / store images to skip entirely
 SKIP_SRCS = {'images/review.gif', 'images/feature.gif', 'images/imdb.gif',
@@ -526,9 +522,10 @@ def render_review_page(meta: dict, body_html: str, year: str, filename: str,
   <meta name="robots" content="index, follow">
   <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="{page_url}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="{FONTS_URL}" rel="stylesheet">
+  <link rel="preload" href="/fonts/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/playfair-display-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/raleway-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="{root}nitrate.css">
   <meta property="og:site_name" content="Nitrate Online">
   <meta property="og:type" content="{og_type}">
