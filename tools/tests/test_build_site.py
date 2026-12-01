@@ -34,7 +34,9 @@ class Build(unittest.TestCase):
         with Site(REPO) as s:
             files = set(bs.build(s.root, quiet=True))
             on_disk = {str(p.relative_to(s.root / 'dist')) for p in (s.root / 'dist').rglob('*') if p.is_file()}
-        self.assertEqual(files, on_disk)
+            version = (s.root / 'dist' / 'version.txt').read_text()
+        self.assertEqual(files | {'version.txt'}, on_disk)
+        self.assertRegex(version, r'branch: .+\ncommit: [0-9a-f]{40}\ncommitted: \d{4}-\d\d-\d\dT.+\nbuilt: \d{4}-')
         self.assertEqual(files, {'index.html', '2003/rfilm.html', 'images/a.jpg', 'fonts/x.woff2', 'nitrate.css',
                                  '_redirects', '_headers', 'robots.txt', 'sitemap.xml'})
 
