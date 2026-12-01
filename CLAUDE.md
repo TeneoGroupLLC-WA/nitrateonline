@@ -43,3 +43,8 @@ as-is (URL rewrites/legacy redirects live in `_redirects`).
   real pages, or rules hidden behind an earlier wildcard; within Cloudflare's limits.
 - **sitemap**: `sitemap.xml` lists exactly the indexable pages (`gen_sitemap.py` uses the same rule).
 - **third-party**: no page or stylesheet loads anything from another host (privacy policy promise).
+
+**External links are not checked in CI** (network, rate limits). Run periodically by hand:
+`python3 tools/check_external_links.py collect`, then `check` (single-threaded, 1 request/s,
+resumable; ~1.5 h for everything), then `report [--wayback]` → `.linkcheck/report.md` / `.csv`
+(gitignored) listing dead / moved / blocked links with the page and line to fix.
