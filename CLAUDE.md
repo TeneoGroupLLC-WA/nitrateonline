@@ -37,7 +37,8 @@ as-is (URL rewrites/legacy redirects live in `_redirects`).
 `python3 tools/check_site.py` (run it before pushing; CI runs it on every PR into `main` via
 `.github/workflows/site-checks.yml`, one job per check):
 
-- **links**: every internal link resolves, and none uses `.html`.
+- **links**: every internal link resolves and none uses `.html`; every image, script, stylesheet
+  and CSS `url()` file exists. Names must match case exactly (Cloudflare is case-sensitive, macOS isn't).
 - **redirects**: every `_redirects` destination exists; no chains, duplicates, rules that shadow
   real pages, or rules hidden behind an earlier wildcard; within Cloudflare's limits.
 - **sitemap**: `sitemap.xml` lists exactly the indexable pages (`gen_sitemap.py` uses the same rule).

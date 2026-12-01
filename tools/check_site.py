@@ -8,8 +8,10 @@ Usage:
   python3 tools/check_site.py --only redirects   # links | redirects | sitemap | third-party
 
 Checks:
-  links        Every internal href / meta-refresh target resolves to a page or file,
-               and uses the extensionless form (no "page.html"; Cloudflare 308s those).
+  links        Every internal href / meta-refresh target resolves to a page or file and
+               uses the extensionless form (no "page.html"; Cloudflare 308s those), and
+               every file a page or stylesheet loads (img/script/source/link/srcset/
+               CSS url()) exists. Names must match case exactly, as on Cloudflare.
   redirects    _redirects: each internal destination exists; no chains (destination is
                another rule's source); no rule whose source is a real page; no duplicate
                sources; no rule hidden behind an earlier wildcard; within Cloudflare's
@@ -75,13 +77,32 @@ def line_of(text, pos):
     return text.count('\n', 0, pos) + 1
 
 
+_listing = {}
+
+
+def _exact(rel):
+    """Is repo-relative path `rel` a file, matching case exactly? Cloudflare's file
+    lookup is case-sensitive even when the local filesystem (macOS) is not."""
+    d = ROOT
+    parts = rel.split('/')
+    for i, part in enumerate(parts):
+        if d not in _listing:
+            try:
+                _listing[d] = set(p.name for p in d.iterdir())
+            except (FileNotFoundError, NotADirectoryError):
+                _listing[d] = set()
+        if part not in _listing[d]:
+            return False
+        d = d / part
+    return d.is_file()
+
+
 def resolves(path):
     """Does a site path (no leading slash) map to something Cloudflare serves?"""
     p = path.strip('/')
     if p == '':
         return True
-    q = ROOT / p
-    return q.is_file() or (q / 'index.html').is_file() or Path(str(q) + '.html').is_file()
+    return _exact(p) or _exact(f'{p}/index.html') or _exact(f'{p}.html')
 
 
 def page_url(rel):
@@ -135,19 +156,45 @@ def normalize(target, page_rel):
 
 # ── links ──────────────────────────────────────────────────────────────────────
 
+ASSET_SRC = re.compile(r'<(?:img|script|source|iframe|video|audio|embed|input)\s[^>]*?\bsrc="([^"]+)"', re.I)
+ASSET_SRCSET = re.compile(r'\bsrcset="([^"]+)"', re.I)
+ASSET_LINK = re.compile(r'<link\s(?![^>]*\brel="(?:canonical|alternate|preconnect|dns-prefetch)")[^>]*?\bhref="([^"]+)"', re.I)
+CSS_LOCAL_URL = re.compile(r'url\(\s*["\']?([^"\')]+)', re.I)
+
+
+def _internal(target):
+    return target and not target.startswith(('#', '//', 'data:')) and not SCHEME.match(target)
+
+
 def check_links():
     for rel in git_ls('*.html'):
         html = read(rel)
+        # page links: must resolve and be extensionless
         targets = [(m.group(1), m.start(1)) for m in HREF.finditer(html)]
         targets += [(m.group(1), m.start(1)) for m in REFRESH.finditer(html)]
         for target, pos in targets:
-            if not target or target.startswith('#') or target.startswith('//') or SCHEME.match(target):
+            if not _internal(target):
                 continue
             path = normalize(target, rel)
             if not resolves(path):
                 error('links', f'broken internal link "{target}" (/{path})', rel, line_of(html, pos))
             elif target.split('#', 1)[0].split('?', 1)[0].endswith('.html'):
                 error('links', f'link "{target}" uses .html; use the extensionless URL', rel, line_of(html, pos))
+        # files the page loads: images, scripts, stylesheets, icons, fonts
+        assets = [(m.group(1), m.start(1)) for m in ASSET_SRC.finditer(html)]
+        assets += [(m.group(1), m.start(1)) for m in ASSET_LINK.finditer(html)]
+        for m in ASSET_SRCSET.finditer(html):
+            assets += [(part.strip().split(' ')[0], m.start(1)) for part in m.group(1).split(',')]
+        for target, pos in assets:
+            if _internal(target) and not resolves(normalize(target, rel)):
+                error('links', f'missing file "{target}" (/{normalize(target, rel)})', rel, line_of(html, pos))
+    for rel in git_ls('*.css'):
+        css = read(rel)
+        blanked = re.sub(r'/\*.*?\*/', lambda c: ' ' * len(c.group(0)), css, flags=re.S)
+        for m in CSS_LOCAL_URL.finditer(blanked):
+            target = m.group(1).strip()
+            if _internal(target) and not resolves(normalize(target, rel)):
+                error('links', f'missing file "{target}"', rel, line_of(css, m.start(1)))
 
 
 # ── redirects ──────────────────────────────────────────────────────────────────
