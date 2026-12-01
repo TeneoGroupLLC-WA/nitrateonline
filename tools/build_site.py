@@ -21,6 +21,7 @@ import os
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -102,6 +103,30 @@ def site_files(root=ROOT):
     return files
 
 
+def write_version(dist):
+    """dist/version.txt: which branch/commit this deployment was built from (Cloudflare Pages sets
+    CF_PAGES_BRANCH / CF_PAGES_COMMIT_SHA). Lets anyone check what staging/production are serving."""
+    branch = os.environ.get('CF_PAGES_BRANCH', '')
+    commit = os.environ.get('CF_PAGES_COMMIT_SHA', '')
+    if not commit:
+        try:
+            commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=dist.parent, capture_output=True,
+                                    text=True, check=True).stdout.strip()
+            branch = branch or subprocess.run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd=dist.parent,
+                                              capture_output=True, text=True, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            commit = 'unknown'
+    try:
+        committed = subprocess.run(['git', '-c', f'safe.directory={dist.parent}', 'log', '-1', '--format=%cI',
+                                    commit], cwd=dist.parent, capture_output=True, text=True,
+                                   check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        committed = 'unknown'
+    built = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    (dist / 'version.txt').write_text(f'branch: {branch or "unknown"}\ncommit: {commit}\n'
+                                      f'committed: {committed}\nbuilt: {built}\n')
+
+
 def build(root=ROOT, quiet=False):
     dist = root / DIST_NAME
     if dist.exists():
@@ -111,6 +136,7 @@ def build(root=ROOT, quiet=False):
         dst = dist / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root / rel, dst)
+    write_version(dist)
     if not quiet:
         size = sum((dist / r).stat().st_size for r in files)
         print(f'Built {DIST_NAME}/: {len(files)} files, {size / 1e6:.1f} MB (python {sys.version.split()[0]})')

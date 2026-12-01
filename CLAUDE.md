@@ -12,19 +12,19 @@ gitignored key files; the `secrets` CI check fails on anything that looks like a
 
 ## Branch & release workflow — STRICT
 
-**`main` is the single source of truth.** `ppe` (staging, https://ppe.nitrateonline.com) always
-mirrors `main`; `prod` (production) only ever receives `main` through a release PR.
+**`main` is the single source of truth.** Staging, https://ppe.nitrateonline.com, *is* `main`: the
+hostname points at `main`'s Cloudflare Pages deployment, so every merge to `main` is on staging after
+its build, with no staging branch to update. `prod` (production) only ever receives `main` through a
+release PR.
 
-1. **All work lands on `main` first** (open a PR into `main`). Never commit directly to `ppe` or
-   `prod`, and never push a work branch to them.
+1. **All work lands on `main` first** (open a PR into `main`). Never commit directly to `prod`.
 2. **Testing a branch:** just push it. Cloudflare Pages builds every pushed branch at
    `https://<branch>.nitrateonline.pages.dev` (branch name lowercased, `/` → `-`, truncated to
    28 characters; e.g. `fix/legacy-404-redirects` → `fix-legacy-404-redirects`). Previews are
    kept out of search indexes by `_headers`. The exact URL is in the PR's "Cloudflare Pages" check.
-3. **Release path is `main` → `ppe` → `prod`; production releases are PRs** (audit trail):
+3. **Release path is `main` (= staging) → `prod`; production releases are PRs** (audit trail):
    ```sh
-   git switch main && git pull --ff-only
-   git push origin main:ppe                                             # staging = main (fast-forward); verify it
+   git switch main && git pull --ff-only                                # verify https://ppe.nitrateonline.com
    git push origin origin/main:refs/heads/release/YYYY-MM-DD            # release branch = verified commit
    gh pr create --base prod --head release/YYYY-MM-DD                   # say what ships + how staging was verified
    ```
@@ -38,10 +38,12 @@ mirrors `main`; `prod` (production) only ever receives `main` through a release 
    a **conflict**, someone changed `prod` directly: investigate and recover that work into `main`
    through a normal PR. Don't force the release through.
 
-GitHub rulesets: `main` and `prod` require a PR with one approval (given after the last push) and block
-force pushes and deletion. `ppe` blocks deletion and force pushes and requires a PR; the maintainer and
-the Claude Code bot bypass its PR rule so the release step can fast-forward it directly. If that push
-is ever rejected as non-fast-forward, `ppe` was changed directly: investigate, don't force.
+GitHub ruleset "Protected Branches": `main` and `prod` require a PR with one approval (given after the
+last push) and block force pushes and deletion.
+
+Staging hostname setup (Cloudflare): `ppe.nitrateonline.com` is a custom domain on the Pages project
+whose proxied DNS CNAME targets `main.nitrateonline.pages.dev` (the `main` branch alias). It stays out
+of search indexes via the `https://ppe.nitrateonline.com/*` rule in `_headers`.
 
 ## URLs & sitemap
 

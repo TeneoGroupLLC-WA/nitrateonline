@@ -15,3 +15,8 @@ https://:version.:project.pages.dev/*
 # Self-hosted web fonts (fonts/). Not content-hashed, so cache for 30 days rather than forever.
 /fonts/*
   Cache-Control: public, max-age=2592000
+
+# Build info (written by tools/build_site.py): useful to check, never a search result.
+/version.txt
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
