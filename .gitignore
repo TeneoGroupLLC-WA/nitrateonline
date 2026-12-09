@@ -3,7 +3,7 @@
 tmdb_data/
 __pycache__/
 .envrc
-.claude/settings.local.json
+.claude/
 node_modules/
 .wrangler/
 .linkcheck/
